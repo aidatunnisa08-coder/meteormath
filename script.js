@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),F=$('field');
-let M=[],run=false,score=0,level=1,lives=5,combo=0,kills=0,last=0,spawnT=0,freeze=0,best=0,H=0,W=0,AC;
-try{best=+localStorage.getItem('mm_best')||0}catch(e){}
+let M=[],run=false,score=0,level=1,lives=CONFIG.NYAWA_AWAL,combo=0,kills=0,last=0,spawnT=0,freeze=0,best=0,H=0,W=0,AC;
+try{best=+localStorage.getItem(CONFIG.KUNCI_REKOR)||0}catch(e){}
 $('bestShow').textContent=best;
 
 function beep(f,d=.1,t='square'){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();
@@ -9,7 +9,7 @@ function beep(f,d=.1,t='square'){try{AC=AC||new AudioContext();const o=AC.create
 
 const R=n=>1+Math.floor(Math.random()*n);
 function gen(l){
- const all=['+','−','×','÷','²','()'],ops=all.slice(0,Math.min(6,1+Math.ceil(l/2)));
+ const all=OPERASI,ops=all.slice(0,Math.min(6,1+Math.ceil(l/2)));
  const op=Math.random()<.4?ops[ops.length-1]:ops[Math.floor(Math.random()*ops.length)];
  const m=5+l*3;let a,b,c;
  if(op==='+'){a=R(m);b=R(m);return{q:`${a} + ${b}`,a:a+b}}
@@ -29,7 +29,7 @@ function banner(t){const b=$('banner');b.textContent=t;b.classList.remove('show'
 function hud(){$('sc').textContent=score;$('lv').textContent=level;$('hp').textContent='❤️'.repeat(lives)||'💀';$('cb').textContent='x'+(1+Math.min(combo,10));}
 
 function spawn(){
- const p=gen(level),power=Math.random()<.07,kind=['💣','❄️','❤️'][Math.floor(Math.random()*3)];
+ const p=gen(level),power=Math.random()<CONFIG.PELUANG_POWERUP,kind=POWERUP[Math.floor(Math.random()*POWERUP.length)];
  const el=document.createElement('div');el.className='met'+(power?' gold':'');
  el.innerHTML=(power?`<i>${kind}</i>`:'')+p.q;F.appendChild(el);
  M.push({el,x:Math.random()*(W-100),y:-60,ans:p.a,power,kind});
@@ -40,11 +40,11 @@ function kill(m){
  combo++;kills++;score+=Math.round(10*level*(1+Math.min(combo,10)*.2));
  if(m.power){
   if(m.kind==='💣'){[...M].forEach(o=>{if(o!==m){score+=5*level;remove(o,'#fbbf24')}});banner('💥 BOOM!')}
-  if(m.kind==='❄️'){freeze=5;banner('❄️ WAKTU MELAMBAT')}
-  if(m.kind==='❤️'){lives=Math.min(7,lives+1);banner('❤️ +1 NYAWA')}
+  if(m.kind==='❄️'){freeze=CONFIG.DURASI_FREEZE;banner('❄️ WAKTU MELAMBAT')}
+  if(m.kind==='❤️'){lives=Math.min(CONFIG.NYAWA_MAKS,lives+1);banner('❤️ +1 NYAWA')}
  }
  remove(m,m.power?'#fbbf24':'#5eead4');beep(500+Math.min(combo,12)*40,.12,'triangle');
- if(kills%8===0){level++;banner('LEVEL '+level);beep(880,.3,'sawtooth')}
+ if(kills%CONFIG.METEOR_PER_LEVEL===0){level++;banner('LEVEL '+level);beep(880,.3,'sawtooth')}
  hud();
 }
 function hitGround(m){
@@ -61,12 +61,12 @@ function loop(t){
  requestAnimationFrame(loop);
 }
 function start(){
- M.forEach(m=>m.el.remove());M=[];score=0;level=1;lives=5;combo=0;kills=0;freeze=0;spawnT=.3;
+ M.forEach(m=>m.el.remove());M=[];score=0;level=1;lives=CONFIG.NYAWA_AWAL;combo=0;kills=0;freeze=0;spawnT=.3;
  H=F.clientHeight;W=F.clientWidth;$('ov').style.display='none';hud();run=true;last=performance.now();
  requestAnimationFrame(loop);$('ans').value='';$('ans').focus();
 }
 function over(){
- run=false;if(score>best){best=score;try{localStorage.setItem('mm_best',best)}catch(e){}}
+ run=false;if(score>best){best=score;try{localStorage.setItem(CONFIG.KUNCI_REKOR,best)}catch(e){}}
  $('bestShow').textContent=best;
  $('ovtxt').innerHTML=`Bumi terkena meteor! 💥<br>Skor: <b>${score}</b> · Level: <b>${level}</b> · Meteor hancur: <b>${kills}</b>`+(score>=best&&score>0?'<br>🏆 REKOR BARU!':'');
  $('start').textContent='🔁 MAIN LAGI';$('ov').style.display='grid';
